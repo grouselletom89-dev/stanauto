@@ -1,0 +1,21 @@
+STAN AUTO - MISE SUR GITHUB
+
+1. Décompresse le dossier.
+2. Ouvre le dossier dans Visual Studio Code.
+3. Ouvre le terminal dans Visual Studio Code.
+4. Lance :
+
+npm install
+npm run dev
+
+Pour envoyer le projet sur GitHub :
+
+git init
+git add .
+git commit -m "Première version du site Stan Auto"
+git branch -M main
+git remote add origin URL_DE_TON_DEPOT_GITHUB
+git push -u origin main
+
+Aucune configuration Firebase ou Google Sheets n'est présente.
+Les données d'essai restent seulement dans le navigateur.
