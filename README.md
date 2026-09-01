@@ -1,22 +1,31 @@
-# Stan Auto — site de gestion
+# Stan Auto — Centre de gestion
 
-Première version autonome du site Stan Auto.
+Version complète du panneau de gestion Stan Auto, reconstruite à partir du fichier **Fiche Stan Auto - Version 2026.xlsx**.
 
-## Ce qui fonctionne
+## Fonctionnement
 
-- tableau de bord ;
-- enregistrement des achats ;
-- ajout automatique des achats au stock ;
-- enregistrement des ventes ;
-- retrait automatique du véhicule vendu ;
-- dépôt-vente ;
-- blacklist véhicules et personnes ;
-- calcul des ventes, bénéfices et commissions ;
-- conservation des données dans le navigateur avec `localStorage`.
+Le site est volontairement **en lecture seule** vis-à-vis de Google Sheets.
 
-Cette version n'utilise ni Firebase ni Google Sheets. Elle permet de développer et tester l'interface avant d'ajouter les connexions.
+- si Google Sheets est configuré, le site lit le classeur via l'API Google Sheets ;
+- aucune route du site n'écrit dans le classeur ;
+- si Google Sheets n'est pas configuré ou devient indisponible, le site utilise automatiquement l'instantané Excel inclus dans `lib/snapshot.json`.
 
-## Lancer le site sur son ordinateur
+## Pages disponibles
+
+- Tableau de bord direction ;
+- Magasin / catalogue ;
+- Stock et fiches véhicules ;
+- Historique des achats ;
+- Historique des ventes ;
+- Dépôt-vente ;
+- Tombola ;
+- Employés et fiches individuelles disponibles ;
+- Comptabilité ;
+- Blacklist véhicules et personnes ;
+- Rapport direction imprimable / exportable en PDF ;
+- Administration et état de synchronisation.
+
+## Installation locale
 
 ```bash
 npm install
@@ -25,29 +34,60 @@ npm run dev
 
 Puis ouvrir `http://localhost:3000`.
 
-## Mettre le projet sur GitHub
+Sans fichier `.env.local`, les données de l'instantané Excel s'affichent immédiatement.
 
-Crée un dépôt vide sur GitHub, puis exécute dans le dossier du projet :
+## Connexion au Google Sheet en lecture seule
 
-```bash
-git init
-git add .
-git commit -m "Première version du site Stan Auto"
-git branch -M main
-git remote add origin URL_DE_TON_DEPOT_GITHUB
-git push -u origin main
+### 1. Google Cloud
+
+1. Créer ou sélectionner un projet Google Cloud.
+2. Activer **Google Sheets API**.
+3. Créer une **clé API**.
+4. Il est recommandé de restreindre cette clé à l'API Google Sheets.
+
+### 2. Partage du classeur
+
+Pour le mode clé API utilisé par ce projet, le classeur doit être accessible en lecture par lien / public. Le site n'envoie aucune requête d'écriture.
+
+### 3. Variables d'environnement
+
+Copier `.env.example` vers `.env.local` :
+
+```env
+GOOGLE_SHEETS_ID=ID_DU_CLASSEUR
+GOOGLE_SHEETS_API_KEY=TA_CLE_API
 ```
 
-## Déployer sur Vercel
+L'ID est la partie située entre `/d/` et `/edit` dans l'URL Google Sheets.
 
-1. Connecte Vercel à GitHub.
-2. Clique sur **Add New Project**.
-3. Sélectionne le dépôt Stan Auto.
-4. Laisse les réglages Next.js par défaut.
-5. Clique sur **Deploy**.
+### 4. Vercel
 
-Aucune variable d'environnement n'est nécessaire.
+Dans **Project → Settings → Environment Variables**, ajouter :
 
-## Important
+- `GOOGLE_SHEETS_ID`
+- `GOOGLE_SHEETS_API_KEY`
 
-Les données sont stockées uniquement dans le navigateur utilisé. Elles ne sont pas partagées entre plusieurs utilisateurs. La connexion Firebase et la synchronisation Google Sheets seront ajoutées dans une prochaine version.
+Puis redéployer.
+
+Le badge en haut du site indiquera **Google Sheets — lecture seule** quand la connexion fonctionne.
+
+## Onglets Google Sheets lus
+
+Le site reconnaît actuellement :
+
+- `Comptabilité`
+- `Magasin`
+- `Fiche des Achats`
+- `Stock`
+- `Fiche des Ventes`
+- `Fiche tombola`
+- `Dépot vente`
+- `Blacklist`
+
+Les onglets individuels contenant `|` dans leur nom sont également récupérés automatiquement comme fiches employés.
+
+## Sécurité
+
+La clé API n'est jamais envoyée au navigateur : les appels à Google Sheets passent par `/api/data` côté serveur Next.js.
+
+Pour une future version avec un classeur totalement privé, il sera possible de remplacer la clé API par un compte de service Google configuré uniquement en lecture.
